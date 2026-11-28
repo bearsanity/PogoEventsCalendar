@@ -29,7 +29,7 @@ const config = defineConfig({
           value: { base: 'rgba(26, 35, 126, 0.15)', _dark: 'rgba(255, 255, 255, 0.14)' },
         },
         'app.today': {
-          value: { base: 'rgba(255, 202, 40, 0.22)', _dark: 'rgba(255, 202, 40, 0.14)' },
+          value: { base: 'rgba(255, 202, 40, 0.3)', _dark: 'rgba(255, 202, 40, 0.22)' },
         },
         'app.hover': {
           value: { base: 'rgba(26, 35, 126, 0.06)', _dark: 'rgba(255, 255, 255, 0.08)' },
@@ -38,18 +38,17 @@ const config = defineConfig({
     },
   },
   globalCss: {
-    'html, body': {
+    html: {
       minHeight: '100%',
+      background: 'linear-gradient(135deg, #eef1fb 0%, #e3e8f8 50%, #d6def5 100%)',
+    },
+    'html.dark': {
+      background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
     },
     body: {
+      background: 'transparent',
       color: 'app.fg',
       fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-      background: 'linear-gradient(135deg, #eef1fb 0%, #e3e8f8 50%, #d6def5 100%)',
-      backgroundAttachment: 'fixed',
-    },
-    '.dark body': {
-      background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
-      backgroundAttachment: 'fixed',
     },
     // Keep focus visible everywhere, including FullCalendar's own links and buttons.
     ':focus-visible': {
