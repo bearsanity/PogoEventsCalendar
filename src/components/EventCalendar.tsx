@@ -30,6 +30,8 @@ export function EventCalendar({ events }: { events: EventInput[] }) {
   // A month grid is unreadable on a phone held upright, so narrow screens default to a
   // one-week list. (A month list repeats every multi-day event on every day it spans.)
   const view = useBreakpointValue({ base: 'listWeek', md: 'dayGridMonth' }) ?? 'dayGridMonth';
+  // On phones show only start times, so the list's time column stays narrow.
+  const showEventEnd = useBreakpointValue({ base: false, md: true }) ?? true;
 
   useEffect(() => {
     calendarRef.current?.getApi().changeView(view);
@@ -60,6 +62,7 @@ export function EventCalendar({ events }: { events: EventInput[] }) {
         buttonText={{ today: 'Today', dayGridMonth: 'Month', listWeek: 'Week list' }}
         eventTimeFormat={{ hour: 'numeric', minute: '2-digit', meridiem: 'short' }}
         eventDisplay="block"
+        displayEventEnd={showEventEnd}
         noEventsContent="No events match the selected filters in this range."
         eventClick={openEventLink}
         eventDidMount={markLinksExternal}
