@@ -101,6 +101,13 @@ const calendarStyles = {
   },
   '& .fc .fc-list-day-cushion': { bg: 'app.hover' },
   '& .fc .fc-daygrid-event': { whiteSpace: 'normal', cursor: 'pointer' },
+  // Let the time and title wrap onto separate lines instead of breaking words.
+  '& .fc .fc-daygrid-block-event .fc-event-main-frame': { flexWrap: 'wrap', columnGap: '0.25rem' },
+  '& .fc .fc-event-title': { wordBreak: 'normal', overflowWrap: 'break-word' },
+  '& .fc .fc-daygrid-day.fc-day-today': {
+    boxShadow: 'inset 0 0 0 2px {colors.brand.accent}',
+  },
+  '& .fc .fc-day-today .fc-daygrid-day-number': { color: 'app.accentText', fontWeight: 'bold' },
   '& .fc .fc-daygrid-event .fc-event-title': { fontWeight: 600 },
   '& .fc .fc-daygrid-dot-event': { color: 'app.fg' },
   '& .fc .fc-list-event': { cursor: 'pointer' },

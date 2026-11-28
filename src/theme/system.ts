@@ -29,7 +29,7 @@ const config = defineConfig({
           value: { base: 'rgba(26, 35, 126, 0.15)', _dark: 'rgba(255, 255, 255, 0.14)' },
         },
         'app.today': {
-          value: { base: 'rgba(255, 202, 40, 0.3)', _dark: 'rgba(255, 202, 40, 0.22)' },
+          value: { base: 'rgba(255, 202, 40, 0.18)', _dark: 'rgba(255, 202, 40, 0.08)' },
         },
         'app.hover': {
           value: { base: 'rgba(26, 35, 126, 0.06)', _dark: 'rgba(255, 255, 255, 0.08)' },
