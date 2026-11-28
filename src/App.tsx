@@ -1,6 +1,5 @@
 import { Box, Container, Flex, Link } from '@chakra-ui/react';
-import { useCallback, useMemo, useState } from 'react';
-import { EventCalendar } from './components/EventCalendar';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { FilterDrawer } from './components/FilterDrawer';
 import { FilterPanel } from './components/FilterPanel';
 import { Footer } from './components/Footer';
@@ -17,6 +16,13 @@ import {
 } from './lib/filters';
 
 const NO_EVENTS: RawEvent[] = [];
+
+// FullCalendar is the largest dependency. Start downloading it straight away, in
+// parallel with the events request, but keep it out of the initial bundle.
+const calendarModule = import('./components/EventCalendar');
+const EventCalendar = lazy(() =>
+  calendarModule.then((module) => ({ default: module.EventCalendar })),
+);
 
 export function App() {
   const { state, retry } = useEvents();
@@ -96,7 +102,9 @@ export function App() {
               <FilterDrawer {...filterProps} />
             </Box>
             <Box flex="1" minW={0} w="full">
-              <EventCalendar events={calendarEvents} />
+              <Suspense fallback={<LoadingView />}>
+                <EventCalendar events={calendarEvents} />
+              </Suspense>
             </Box>
           </Flex>
         )}
