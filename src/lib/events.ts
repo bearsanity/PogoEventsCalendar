@@ -31,7 +31,7 @@ export const EVENT_COLORS: Readonly<Record<string, string>> = {
   'raid-hour': '#d66078',
   research: '#ff7a7d',
   'research-day': '#ff417d',
-  season: '#d61a88',
+  season: '#e42595', // was #d61a88; lightened to 5.0:1 contrast with black text
 };
 
 /** Used for event types that are not in the palette (new types appear over time). */

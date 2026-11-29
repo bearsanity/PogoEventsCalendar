@@ -65,7 +65,7 @@ describe('parseRawEvents', () => {
 describe('colorForType', () => {
   it('uses the palette for known types', () => {
     expect(colorForType('community-day')).toBe('#11d6b2');
-    expect(colorForType('season')).toBe('#d61a88');
+    expect(colorForType('season')).toBe('#e42595');
     expect(Object.keys(EVENT_COLORS)).toHaveLength(15);
   });
 
