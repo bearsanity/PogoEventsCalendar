@@ -66,8 +66,13 @@ export function FilterPanel({
                 />
                 {formatTypeLabel(type)}
               </Switch.Label>
-              <Switch.Control>
-                <Switch.Thumb />
+              <Switch.Control
+                bg="app.switchOff"
+                borderWidth="2px"
+                borderColor="app.switchBorder"
+                _checked={{ bg: 'brand.accent' }}
+              >
+                <Switch.Thumb bg="white" _checked={{ bg: 'brand.ink' }} />
               </Switch.Control>
             </Switch.Root>
           </Box>

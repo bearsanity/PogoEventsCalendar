@@ -62,7 +62,8 @@ describe('App', () => {
       .mockResolvedValueOnce(jsonResponse(sampleFeed));
     renderWithProviders(<App />);
 
-    expect(await screen.findByText('Couldn’t load the events.')).toBeInTheDocument();
+    // role="alert" so screen readers announce the failure (WCAG 4.1.3).
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load the events.');
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByRole('list', { name: 'Calendar events' })).toBeInTheDocument();
   });

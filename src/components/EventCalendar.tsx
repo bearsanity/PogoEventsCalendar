@@ -1,5 +1,5 @@
 import { Box, useBreakpointValue } from '@chakra-ui/react';
-import type { EventClickArg, EventInput, EventMountArg } from '@fullcalendar/core';
+import type { DayCellMountArg, EventClickArg, EventInput, EventMountArg } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import listPlugin from '@fullcalendar/list';
 import FullCalendar from '@fullcalendar/react';
@@ -13,7 +13,10 @@ function openEventLink(info: EventClickArg) {
   if (url) window.open(url, '_blank', 'noopener,noreferrer');
 }
 
-/** Makes FullCalendar's event links open in a new tab safely (incl. middle-click). */
+/**
+ * Makes FullCalendar's event links open in a new tab safely (incl. middle-click),
+ * and tells screen-reader users that they do.
+ */
 function markLinksExternal(info: EventMountArg) {
   const links =
     info.el instanceof HTMLAnchorElement
@@ -22,11 +25,49 @@ function markLinksExternal(info: EventMountArg) {
   for (const link of links) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
+    if (!link.querySelector('.visually-hidden')) {
+      const note = document.createElement('span');
+      note.className = 'visually-hidden';
+      note.textContent = ' (opens in a new tab)';
+      link.append(note);
+    }
+  }
+}
+
+/**
+ * Day cells are labelled by their date number only, which hides the events inside
+ * from their accessible name (WCAG 2.5.3). The date link inside still reads out the
+ * full date, so the label isn't needed.
+ */
+function unlabelDayCell(info: DayCellMountArg) {
+  info.el.removeAttribute('aria-labelledby');
+}
+
+/**
+ * Patches FullCalendar v6 markup that fails WCAG checks:
+ * - prev/next buttons are icon-only, named only by `title`, and contain an
+ *   unlabelled role="img" icon (WCAG 1.1.1 / 4.1.2);
+ * - the view wrapper is a plain div with aria-labelledby, which ARIA doesn't allow.
+ * FullCalendar's renderer only re-applies attributes it changes, so these stick.
+ */
+function patchCalendarMarkup(root: HTMLElement | null) {
+  if (!root) return;
+  for (const icon of root.querySelectorAll('.fc-button .fc-icon')) {
+    icon.removeAttribute('role');
+    icon.setAttribute('aria-hidden', 'true');
+  }
+  for (const button of root.querySelectorAll<HTMLButtonElement>('.fc-button[title]')) {
+    if (!button.textContent?.trim()) button.setAttribute('aria-label', button.title);
+  }
+  for (const harness of root.querySelectorAll('.fc-view-harness[aria-labelledby]')) {
+    harness.removeAttribute('aria-labelledby');
   }
 }
 
 export function EventCalendar({ events }: { events: EventInput[] }) {
   const calendarRef = useRef<FullCalendar>(null);
+  const wrapperRef = useRef<HTMLElement>(null);
+  const patchMarkup = () => patchCalendarMarkup(wrapperRef.current);
   // A month grid is unreadable on a phone held upright, so narrow screens default to a
   // one-week list. (A month list repeats every multi-day event on every day it spans.)
   const view = useBreakpointValue({ base: 'listWeek', md: 'dayGridMonth' }) ?? 'dayGridMonth';
@@ -39,6 +80,9 @@ export function EventCalendar({ events }: { events: EventInput[] }) {
 
   return (
     <Box
+      as="section"
+      ref={wrapperRef}
+      aria-label="Event calendar"
       className="event-calendar"
       bg="app.panel"
       borderWidth="1px"
@@ -66,6 +110,9 @@ export function EventCalendar({ events }: { events: EventInput[] }) {
         noEventsContent="No events match the selected filters in this range."
         eventClick={openEventLink}
         eventDidMount={markLinksExternal}
+        dayCellDidMount={unlabelDayCell}
+        viewDidMount={patchMarkup}
+        datesSet={patchMarkup}
       />
     </Box>
   );
@@ -87,11 +134,20 @@ const calendarStyles = {
   '--fc-button-text-color': '#ffffff',
   '& .fc .fc-button-primary:not(:disabled).fc-button-active, & .fc .fc-button-primary:not(:disabled):active':
     { color: '{colors.brand.ink}' },
-  '& .fc .fc-button:focus-visible': {
-    outline: '3px solid {colors.brand.accent}',
-    outlineOffset: '2px',
-    boxShadow: 'none',
+  // FullCalendar draws its own faint focus shadow; the global focus ring replaces it.
+  '& .fc .fc-button:focus, & .fc .fc-button-primary:not(:disabled):focus': { boxShadow: 'none' },
+  // Separate grouped buttons so a focused button's ring is visible on all sides, and keep
+  // it above its neighbours. (!important: FullCalendar's CSS is unlayered, so it beats
+  // Chakra's layered styles regardless of specificity.)
+  '& .fc .fc-button-group': { gap: '4px' },
+  '& .fc .fc-button-group > .fc-button': {
+    borderRadius: '0.25em !important',
+    marginLeft: '0 !important',
   },
+  '& .fc .fc-button-group > .fc-button:focus-visible': { zIndex: '2 !important' },
+  // FullCalendar darkens a focused event with a black overlay, which drops the black
+  // text below 4.5:1 on darker event colours. The focus ring already shows focus.
+  '& .fc .fc-event:focus::after': { display: 'none' },
   '& .fc .fc-toolbar': { flexWrap: 'wrap', gap: '0.5rem' },
   '& .fc .fc-toolbar-title': {
     fontSize: { base: '1.15rem', md: '1.5rem' },
@@ -110,6 +166,9 @@ const calendarStyles = {
   '& .fc .fc-daygrid-day.fc-day-today': {
     boxShadow: 'inset 0 0 0 2px {colors.brand.accent}',
   },
+  // FullCalendar fades other months' days with opacity 0.3, which fails contrast.
+  '& .fc .fc-daygrid-day.fc-day-other .fc-daygrid-day-top': { opacity: 1 },
+  '& .fc .fc-day-other .fc-daygrid-day-number': { color: 'app.dimText' },
   '& .fc .fc-day-today .fc-daygrid-day-number': { color: 'app.accentText', fontWeight: 'bold' },
   '& .fc .fc-daygrid-event .fc-event-title': { fontWeight: 600 },
   '& .fc .fc-daygrid-dot-event': { color: 'app.fg' },

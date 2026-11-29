@@ -13,7 +13,7 @@ export function LoadingView() {
 
 export function ErrorView({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <Alert.Root status="error" borderRadius="xl" alignItems="center">
+    <Alert.Root status="error" role="alert" borderRadius="xl" alignItems="center">
       <Alert.Indicator />
       <Alert.Content>
         <Alert.Title>Couldn’t load the events.</Alert.Title>
