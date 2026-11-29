@@ -20,7 +20,7 @@ export const EVENT_COLORS: Readonly<Record<string, string>> = {
   'city-safari': '#f0c297',
   'community-day': '#11d6b2',
   event: '#78d7ff',
-  'go-battle-league': '#1e64d5',
+  'go-battle-league': '#3a7be3', // was #1e64d5; lightened to 5.1:1 contrast with black text
   'go-pass': '#928fb8',
   'max-battles': '#8c80c0',
   'max-mondays': '#c6d831',
