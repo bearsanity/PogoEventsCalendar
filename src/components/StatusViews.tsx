@@ -4,7 +4,7 @@ export function LoadingView() {
   return (
     <Center py={16} role="status" aria-live="polite">
       <VStack gap={3}>
-        <Spinner size="xl" color="brand.accent" borderWidth="4px" />
+        <Spinner size="xl" color="app.primary" borderWidth="4px" />
         <Text color="app.muted">Loading events…</Text>
       </VStack>
     </Center>

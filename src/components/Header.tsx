@@ -8,6 +8,7 @@ import {
   Image,
   Link,
   Stack,
+  Text,
 } from '@chakra-ui/react';
 import { useState } from 'react';
 import { LuMenu, LuX } from 'react-icons/lu';
@@ -22,7 +23,7 @@ const navLinkStyles = {
   py: 2,
   borderRadius: 'md',
   textDecoration: 'none',
-  _hover: { bg: 'whiteAlpha.200', color: 'brand.accent', textDecoration: 'none' },
+  _hover: { bg: 'whiteAlpha.200', textDecoration: 'none' },
 } as const;
 
 function NavLinks() {
@@ -45,9 +46,11 @@ export function Header() {
     <Box
       as="header"
       bgGradient="to-r"
-      gradientFrom="#1a237e"
-      gradientTo="#0d47a1"
-      boxShadow="0 4px 15px rgba(0, 0, 0, 0.3)"
+      gradientFrom="go.tealDeep"
+      gradientTo="go.blue"
+      borderBottomWidth="4px"
+      borderBottomColor="go.yellow"
+      boxShadow="md"
     >
       <Collapsible.Root open={menuOpen} onOpenChange={(e) => setMenuOpen(e.open)}>
         <Flex maxW="1400px" mx="auto" px={{ base: 4, md: 8 }} py={2} align="center" gap={4}>
@@ -57,9 +60,20 @@ export function Header() {
               alt="White polar bear on all fours, facing left. Developer logo."
               boxSize="44px"
             />
-            <Heading as="h1" size="lg" color="brand.accent" fontWeight="bold">
-              PoGo Calendar
-            </Heading>
+            <Box>
+              <Heading
+                as="h1"
+                size={{ base: 'md', sm: 'lg' }}
+                color="white"
+                fontWeight="bold"
+                lineHeight="1.2"
+              >
+                PoGo Events Calendar
+              </Heading>
+              <Text fontSize="sm" color="whiteAlpha.900" hideBelow="sm">
+                Every upcoming Pokémon GO event, in your time zone
+              </Text>
+            </Box>
           </Link>
 
           <HStack as="nav" aria-label="Main" gap={1} ms="auto" hideBelow="md">

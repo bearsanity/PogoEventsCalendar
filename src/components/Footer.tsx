@@ -3,15 +3,16 @@ import type { ReactNode } from 'react';
 import { ExternalLink } from './ExternalLink';
 
 const linkStyles = {
-  color: 'brand.accent',
-  textDecoration: 'none',
-  _hover: { textDecoration: 'underline' },
+  color: 'white',
+  textDecoration: 'underline',
+  textUnderlineOffset: '3px',
+  _hover: { color: 'go.yellow' },
 } as const;
 
 function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Stack gap={2} textAlign={{ base: 'center', md: 'left' }}>
-      <Heading as="h2" size="xl" color="brand.accent" mb={1}>
+      <Heading as="h2" size="md" color="go.yellow" mb={1}>
         {title}
       </Heading>
       {children}
@@ -33,8 +34,10 @@ export function Footer() {
       as="footer"
       id="site-footer"
       bgGradient="to-r"
-      gradientFrom="#1a237e"
-      gradientTo="#0d47a1"
+      gradientFrom="go.tealNight"
+      gradientTo="#0b2a4a"
+      borderTopWidth="4px"
+      borderTopColor="go.yellow"
       color="white"
       px={8}
       py={8}

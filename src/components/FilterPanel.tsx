@@ -1,95 +1,155 @@
-import { Box, Button, Heading, Stack, Switch } from '@chakra-ui/react';
+import { Box, Button, Flex, Heading, HStack, Stack, Text, VisuallyHidden } from '@chakra-ui/react';
+import { useId } from 'react';
+import { LuCheck } from 'react-icons/lu';
 import { colorForType } from '../lib/events';
-import { formatTypeLabel, isTypeEnabled, type FilterState } from '../lib/filters';
+import { groupTypes, labelForType } from '../lib/eventTypes';
+import { isTypeEnabled, type FilterState } from '../lib/filters';
 
-interface FilterPanelProps {
+export interface FilterPanelProps {
   types: readonly string[];
+  /** Number of events of each type, shown on its chip. */
+  counts: Readonly<Record<string, number>>;
   state: FilterState;
   onToggle: (eventType: string, enabled: boolean) => void;
-  onToggleAll: () => void;
+  onSetAll: (enabled: boolean) => void;
+  onReset: () => void;
   /** Hide the heading when the panel sits inside a drawer that has its own title. */
   showHeading?: boolean;
 }
 
+function TypeChip({
+  type,
+  count,
+  enabled,
+  onToggle,
+}: {
+  type: string;
+  count: number;
+  enabled: boolean;
+  onToggle: (eventType: string, enabled: boolean) => void;
+}) {
+  const color = colorForType(type);
+  return (
+    <Button
+      type="button"
+      aria-pressed={enabled}
+      onClick={() => onToggle(type, !enabled)}
+      size="sm"
+      variant="outline"
+      borderRadius="full"
+      borderWidth="2px"
+      // On and off differ by the check mark, the fill and solid vs dashed border, never by colour alone.
+      borderStyle={enabled ? 'solid' : 'dashed'}
+      borderColor={enabled ? 'app.fg' : 'app.controlBorder'}
+      bg={enabled ? 'app.subtle' : 'transparent'}
+      color={enabled ? 'app.fg' : 'app.muted'}
+      fontWeight={enabled ? 'semibold' : 'normal'}
+      gap={2}
+      px={3}
+      h="auto"
+      minH="36px"
+      py={1}
+      whiteSpace="normal"
+      textAlign="start"
+      _hover={{ bg: 'app.hover' }}
+    >
+      <Box
+        as="span"
+        aria-hidden="true"
+        boxSize="3"
+        borderRadius="full"
+        flexShrink={0}
+        bg={enabled ? color : 'transparent'}
+        borderWidth="3px"
+        borderColor={color}
+      />
+      {labelForType(type)}
+      {/* The name reads "Raid Hour 5 events": the visible text plus a hidden unit. */}
+      <Text as="span" fontSize="xs" color="app.muted" fontWeight="normal">
+        {' '}
+        {count}
+        <VisuallyHidden> {count === 1 ? 'event' : 'events'}</VisuallyHidden>
+      </Text>
+      {enabled && <LuCheck aria-hidden="true" />}
+    </Button>
+  );
+}
+
+const actionStyles = {
+  size: 'xs',
+  variant: 'ghost',
+  color: 'app.accentText',
+  fontWeight: 'semibold',
+  textDecoration: 'underline',
+  textUnderlineOffset: '3px',
+  px: 2,
+  _hover: { bg: 'app.hover' },
+} as const;
+
 export function FilterPanel({
   types,
+  counts,
   state,
   onToggle,
-  onToggleAll,
+  onSetAll,
+  onReset,
   showHeading = true,
 }: FilterPanelProps) {
+  const id = useId();
+  const groups = groupTypes(types);
+  const enabledCount = types.filter((type) => isTypeEnabled(state, type)).length;
+
   return (
-    <Box as="section" aria-labelledby={showHeading ? 'filter-heading' : undefined}>
+    <Box as="section" aria-labelledby={showHeading ? `${id}-heading` : undefined}>
       {showHeading && (
-        <Heading
-          as="h2"
-          id="filter-heading"
-          size="md"
-          color="app.accentText"
-          textAlign="center"
-          mb={4}
-        >
-          Choose which events to display
+        <Heading as="h2" id={`${id}-heading`} size="md" color="app.accentText" mb={1}>
+          Event types
         </Heading>
       )}
-      <Stack as="ul" gap={1} listStyleType="none" m={0} p={0}>
-        {types.map((type) => (
-          <Box as="li" key={type}>
-            <Switch.Root
-              checked={isTypeEnabled(state, type)}
-              onCheckedChange={(details) => onToggle(type, details.checked)}
-              colorPalette="yellow"
-              display="flex"
-              justifyContent="space-between"
-              width="full"
-              px={2}
-              py={1.5}
-              borderRadius="md"
-              _hover={{ bg: 'app.hover' }}
+      <Text fontSize="sm" color="app.muted" mb={3}>
+        Choose what to show. {enabledCount} of {types.length} shown.
+      </Text>
+      <HStack gap={1} mb={4} flexWrap="wrap">
+        <Button {...actionStyles} onClick={() => onSetAll(true)}>
+          Show all
+        </Button>
+        <Button {...actionStyles} onClick={() => onSetAll(false)}>
+          Hide all
+        </Button>
+        <Button {...actionStyles} onClick={onReset}>
+          Reset
+        </Button>
+      </HStack>
+      <Stack gap={5}>
+        {groups.map((group) => (
+          <Box key={group.id} role="group" aria-labelledby={`${id}-${group.id}`}>
+            <Heading
+              as="h3"
+              id={`${id}-${group.id}`}
+              fontSize="xs"
+              fontWeight="bold"
+              textTransform="uppercase"
+              letterSpacing="wider"
+              color="app.muted"
+              mb={2}
             >
-              <Switch.HiddenInput role="switch" />
-              <Switch.Label
-                display="flex"
-                alignItems="center"
-                gap={2}
-                textTransform="capitalize"
-                color="app.fg"
-                fontSize="sm"
-              >
-                <Box
-                  as="span"
-                  aria-hidden="true"
-                  boxSize="3"
-                  borderRadius="full"
-                  flexShrink={0}
-                  bg={colorForType(type)}
-                />
-                {formatTypeLabel(type)}
-              </Switch.Label>
-              <Switch.Control
-                bg="app.switchOff"
-                borderWidth="2px"
-                borderColor="app.switchBorder"
-                _checked={{ bg: 'brand.accent' }}
-              >
-                <Switch.Thumb bg="white" _checked={{ bg: 'brand.ink' }} />
-              </Switch.Control>
-            </Switch.Root>
+              {group.label}
+            </Heading>
+            <Flex as="ul" gap={2} flexWrap="wrap" listStyleType="none" m={0} p={0}>
+              {group.types.map((type) => (
+                <li key={type}>
+                  <TypeChip
+                    type={type}
+                    count={counts[type] ?? 0}
+                    enabled={isTypeEnabled(state, type)}
+                    onToggle={onToggle}
+                  />
+                </li>
+              ))}
+            </Flex>
           </Box>
         ))}
       </Stack>
-      <Button
-        onClick={onToggleAll}
-        width="full"
-        mt={4}
-        bg="brand.accent"
-        color="brand.ink"
-        fontWeight="bold"
-        borderRadius="full"
-        _hover={{ bg: 'brand.accentDeep' }}
-      >
-        Toggle All
-      </Button>
     </Box>
   );
 }

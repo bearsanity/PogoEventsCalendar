@@ -1,46 +1,59 @@
 import { createSystem, defaultConfig, defineConfig } from '@chakra-ui/react';
 
+/**
+ * Pokémon GO-inspired palette: the game's teal menus, Poké Ball red and Pokémon yellow.
+ * Every text pairing below is at least 4.5:1, and every non-text indicator (focus ring,
+ * borders of controls, today marker) at least 3:1 (WCAG 1.4.3 / 1.4.11).
+ * The event colours live in lib/events.ts and are deliberately unchanged.
+ */
 const config = defineConfig({
   theme: {
     tokens: {
       colors: {
-        brand: {
-          accent: { value: '#ffca28' },
-          accentDeep: { value: '#ff9800' },
-          navy: { value: '#1a237e' },
-          navyDeep: { value: '#0d1b4a' },
-          ink: { value: '#1a1a2e' },
+        go: {
+          teal: { value: '#0a6f68' }, // white text 6.0:1
+          tealDeep: { value: '#0a6560' }, // white text 6.9:1
+          tealNight: { value: '#062e33' },
+          mint: { value: '#5ce1d2' },
+          blue: { value: '#12507f' }, // white text 8.5:1
+          red: { value: '#c8231b' }, // Poké Ball red, white text 5.7:1
+          yellow: { value: '#ffcb05' }, // Pokémon yellow
+          ink: { value: '#0d2b30' },
         },
       },
     },
     semanticTokens: {
       colors: {
-        // Panels (header, sidebar, calendar card)
-        'app.panel': { value: { base: '#ffffff', _dark: '{colors.brand.navyDeep}' } },
+        'app.panel': { value: { base: '#ffffff', _dark: '#0b3440' } },
         'app.panelBorder': {
-          value: { base: 'rgba(26, 35, 126, 0.15)', _dark: 'rgba(255, 202, 40, 0.18)' },
+          value: { base: 'rgba(10, 101, 96, 0.18)', _dark: 'rgba(92, 225, 210, 0.2)' },
         },
-        'app.header': { value: { base: '{colors.brand.navy}', _dark: '{colors.brand.navy}' } },
-        'app.fg': { value: { base: '{colors.brand.ink}', _dark: '#ffffff' } },
-        'app.muted': { value: { base: '#4a5068', _dark: 'rgba(255, 255, 255, 0.78)' } },
-        // The yellow accent is too light for text on white, so light mode uses a deep amber.
-        'app.accentText': { value: { base: '#8a5a00', _dark: '{colors.brand.accent}' } },
+        'app.subtle': { value: { base: '#eef8f6', _dark: '#0e3d4a' } },
+        'app.fg': { value: { base: '{colors.go.ink}', _dark: '#f2fbfa' } },
+        // 6.7:1 on white, 8.4:1 on the dark panel.
+        'app.muted': { value: { base: '#44606a', _dark: '#b5d3d6' } },
+        // Headings and links on panels: 6.9:1 / 8.3:1.
+        'app.accentText': { value: { base: '{colors.go.tealDeep}', _dark: '{colors.go.mint}' } },
+        // Primary buttons: teal with white text in light mode, mint with dark text in dark mode.
+        'app.primary': { value: { base: '{colors.go.teal}', _dark: '{colors.go.mint}' } },
+        'app.primaryHover': { value: { base: '{colors.go.tealNight}', _dark: '#8eeee3' } },
+        'app.onPrimary': { value: { base: '#ffffff', _dark: '{colors.go.tealNight}' } },
+        // Borders of controls (inputs, toggle chips): 3:1 or more against the panel.
+        'app.controlBorder': { value: { base: '#6b8a91', _dark: '#7fa3ab' } },
         'app.calendarGrid': {
-          value: { base: 'rgba(26, 35, 126, 0.15)', _dark: 'rgba(255, 255, 255, 0.14)' },
+          value: { base: 'rgba(10, 101, 96, 0.16)', _dark: 'rgba(255, 255, 255, 0.14)' },
         },
         'app.today': {
-          value: { base: 'rgba(255, 202, 40, 0.18)', _dark: 'rgba(255, 202, 40, 0.08)' },
+          value: { base: 'rgba(92, 225, 210, 0.16)', _dark: 'rgba(255, 203, 5, 0.08)' },
         },
-        // Switch track when off: 3:1 against the panel and against the white thumb (WCAG 1.4.11).
-        'app.switchOff': { value: '#6f7aa3' },
-        // The yellow "on" track is only 1.3:1 against a white panel, so light mode outlines it.
-        'app.switchBorder': { value: { base: '#6f7aa3', _dark: 'transparent' } },
+        // Ring round today's cell: 3.9:1 on white (teal) and 8.7:1 on the dark panel (yellow).
+        'app.todayRing': { value: { base: '#0f8f87', _dark: '{colors.go.yellow}' } },
         // Day numbers of the neighbouring months: dimmer than normal text but still 4.5:1.
-        'app.dimText': { value: { base: '#5f6680', _dark: '#9aa3c7' } },
-        // Focus indicator: 3:1 against light surfaces (navy) and dark ones (yellow). WCAG 1.4.11.
-        'app.focusRing': { value: { base: '{colors.brand.navy}', _dark: '{colors.brand.accent}' } },
+        'app.dimText': { value: { base: '#5a7279', _dark: '#8fb3b8' } },
+        // Focus indicator: 14:1 on light surfaces, 8.7:1+ on dark ones.
+        'app.focusRing': { value: { base: '{colors.go.tealNight}', _dark: '{colors.go.yellow}' } },
         'app.hover': {
-          value: { base: 'rgba(26, 35, 126, 0.06)', _dark: 'rgba(255, 255, 255, 0.08)' },
+          value: { base: 'rgba(10, 101, 96, 0.07)', _dark: 'rgba(255, 255, 255, 0.07)' },
         },
       },
     },
@@ -48,15 +61,19 @@ const config = defineConfig({
   globalCss: {
     html: {
       minHeight: '100%',
-      background: 'linear-gradient(135deg, #eef1fb 0%, #e3e8f8 50%, #d6def5 100%)',
+      backgroundColor: '#e8f8f5',
+      background: 'linear-gradient(160deg, #e8f8f5 0%, #e9f3fb 60%, #e6effa 100%)',
     },
     'html.dark': {
-      background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+      backgroundColor: '#04222a',
+      background: 'linear-gradient(160deg, #04222a 0%, #072f3b 55%, #0b2a4a 100%)',
     },
     body: {
       background: 'transparent',
       color: 'app.fg',
-      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+      fontFamily:
+        "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+      lineHeight: 1.5,
     },
     '.visually-hidden': {
       position: 'absolute',
@@ -71,16 +88,16 @@ const config = defineConfig({
     },
     // One focus indicator for everything, including Chakra components and FullCalendar's
     // links and buttons. !important beats the component recipes' own (low-contrast) rings.
-    ':focus-visible, .chakra-switch__control[data-focus-visible]': {
+    ':focus-visible': {
       outline: '3px solid {colors.app.focusRing} !important',
       outlineOffset: '2px !important',
       boxShadow: 'none !important',
     },
-    // The header and footer are navy in both modes, so their focus ring is always yellow.
+    // The header and footer are teal/blue in both modes, so their focus ring is always yellow.
     'header :focus-visible, footer :focus-visible': {
-      outlineColor: '{colors.brand.accent} !important',
+      outlineColor: '{colors.go.yellow} !important',
     },
-    // Respect the user's reduced-motion setting (drawer, menu and switch animations).
+    // Respect the user's reduced-motion setting (drawer, dialog and hover animations).
     '*, *::before, *::after': {
       _motionReduce: {
         animationDuration: '0.01ms !important',

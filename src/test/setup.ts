@@ -4,6 +4,7 @@ import { afterEach } from 'vitest';
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
 });
 
 // jsdom lacks these browser APIs, which Chakra / next-themes use.

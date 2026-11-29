@@ -2,11 +2,12 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { setTypeEnabled, toggleAll, type FilterState } from '../lib/filters';
+import { DEFAULT_FILTERS, setAllEnabled, setTypeEnabled, type FilterState } from '../lib/filters';
 import { renderWithProviders } from '../test/render';
 import { FilterPanel } from './FilterPanel';
 
 const TYPES = ['community-day', 'go-pass', 'raid-hour', 'research'];
+const COUNTS = { 'community-day': 2, 'go-pass': 1, 'raid-hour': 5, research: 3 };
 
 /** FilterPanel wired to real state, like App does. */
 function StatefulPanel({ onChange }: { onChange?: (state: FilterState) => void }) {
@@ -18,71 +19,74 @@ function StatefulPanel({ onChange }: { onChange?: (state: FilterState) => void }
   return (
     <FilterPanel
       types={TYPES}
+      counts={COUNTS}
       state={state}
       onToggle={(type, enabled) => update(setTypeEnabled(state, type, enabled))}
-      onToggleAll={() => update(toggleAll(state, TYPES))}
+      onSetAll={(enabled) => update(setAllEnabled(state, TYPES, enabled))}
+      onReset={() => update(DEFAULT_FILTERS)}
     />
   );
 }
 
-const getSwitch = (name: string) => screen.getByRole('switch', { name });
+const chip = (label: string) =>
+  screen.getByRole('button', { name: new RegExp(`^${label}\\s+\\d`) });
 
 describe('FilterPanel', () => {
-  it('renders a labelled switch per type in the given order, with defaults applied', () => {
+  it('groups the types, with names, counts and defaults applied', () => {
     renderWithProviders(<StatefulPanel />);
 
-    expect(
-      screen.getByRole('heading', { name: 'Choose which events to display' }),
-    ).toBeInTheDocument();
-    const switches = within(screen.getByRole('list')).getAllByRole('switch');
-    expect(switches.map((s) => s.closest('li')?.textContent)).toEqual([
-      'community day',
-      'go pass',
-      'raid hour',
-      'research',
-    ]);
+    expect(screen.getByRole('heading', { name: 'Event types' })).toBeInTheDocument();
+    expect(screen.getByText('Choose what to show. 2 of 4 shown.')).toBeInTheDocument();
 
-    expect(getSwitch('community day')).toBeChecked();
-    expect(getSwitch('raid hour')).toBeChecked();
-    expect(getSwitch('go pass')).not.toBeChecked();
-    expect(getSwitch('research')).not.toBeChecked();
+    const raids = screen.getByRole('group', { name: 'Raids & battles' });
+    expect(
+      within(raids).getByRole('button', { name: /^Raid Hour\s+5 events$/ }),
+    ).toBeInTheDocument();
+    const research = screen.getByRole('group', { name: 'Research' });
+    expect(
+      within(research).getByRole('button', { name: /^Research\s+3 events$/ }),
+    ).toBeInTheDocument();
+
+    expect(chip('Community Day')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('Raid Hour')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('GO Pass')).toHaveAttribute('aria-pressed', 'false');
+    expect(chip('Research')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('toggles a type when its switch or label is clicked', async () => {
+  it('toggles a type when its chip is clicked', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderWithProviders(<StatefulPanel onChange={onChange} />);
 
-    await user.click(getSwitch('research'));
-    expect(getSwitch('research')).toBeChecked();
+    await user.click(chip('Research'));
+    expect(chip('Research')).toHaveAttribute('aria-pressed', 'true');
     expect(onChange).toHaveBeenLastCalledWith({ research: true });
-
-    await user.click(screen.getByText('community day'));
-    expect(getSwitch('community day')).not.toBeChecked();
   });
 
   it('is keyboard operable', async () => {
     const user = userEvent.setup();
     renderWithProviders(<StatefulPanel />);
 
-    getSwitch('raid hour').focus();
+    chip('Raid Hour').focus();
     await user.keyboard(' ');
-    expect(getSwitch('raid hour')).not.toBeChecked();
+    expect(chip('Raid Hour')).toHaveAttribute('aria-pressed', 'false');
+    await user.keyboard('{Enter}');
+    expect(chip('Raid Hour')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('Toggle All turns everything on, then everything off', async () => {
+  it('Show all, Hide all and Reset', async () => {
     const user = userEvent.setup();
     renderWithProviders(<StatefulPanel />);
-    const toggleAllButton = screen.getByRole('button', { name: 'Toggle All' });
+    const labels = ['Community Day', 'GO Pass', 'Raid Hour', 'Research'];
 
-    await user.click(toggleAllButton);
-    for (const type of ['community day', 'go pass', 'raid hour', 'research']) {
-      expect(getSwitch(type)).toBeChecked();
-    }
+    await user.click(screen.getByRole('button', { name: 'Show all' }));
+    for (const label of labels) expect(chip(label)).toHaveAttribute('aria-pressed', 'true');
 
-    await user.click(toggleAllButton);
-    for (const type of ['community day', 'go pass', 'raid hour', 'research']) {
-      expect(getSwitch(type)).not.toBeChecked();
-    }
+    await user.click(screen.getByRole('button', { name: 'Hide all' }));
+    for (const label of labels) expect(chip(label)).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(chip('Community Day')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('GO Pass')).toHaveAttribute('aria-pressed', 'false');
   });
 });

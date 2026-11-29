@@ -88,7 +88,11 @@ export function safeHttpUrl(value: string | undefined): string | undefined {
   }
 }
 
-/** Maps ScrapedDuck events to FullCalendar events. Events with no start date are skipped. */
+/**
+ * Maps ScrapedDuck events to FullCalendar events. Events with no start date are skipped.
+ * There's no `url`: clicking an event opens its details, which link to Leek Duck. The
+ * original event rides along in `extendedProps.raw` for that.
+ */
 export function mapToCalendarEvents(rawEvents: readonly RawEvent[]): EventInput[] {
   return rawEvents.flatMap((event, index) => {
     if (!event.start) return [];
@@ -99,11 +103,10 @@ export function mapToCalendarEvents(rawEvents: readonly RawEvent[]): EventInput[
         title: event.name,
         start: event.start,
         end: event.end ?? undefined,
-        url: safeHttpUrl(event.link),
         backgroundColor: color,
         borderColor: color,
         textColor: EVENT_TEXT_COLOR,
-        extendedProps: { eventType: event.eventType },
+        extendedProps: { eventType: event.eventType, raw: event },
       },
     ];
   });

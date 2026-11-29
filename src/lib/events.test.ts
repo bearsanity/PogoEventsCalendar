@@ -98,11 +98,10 @@ describe('mapToCalendarEvents', () => {
         title: 'Community Day',
         start: '2026-12-12T14:00:00.000',
         end: '2026-12-12T17:00:00.000',
-        url: 'https://leekduck.com/events/cd/',
         backgroundColor: '#11d6b2',
         borderColor: '#11d6b2',
         textColor: EVENT_TEXT_COLOR,
-        extendedProps: { eventType: 'community-day' },
+        extendedProps: { eventType: 'community-day', raw: raw() },
       },
     ]);
   });
@@ -123,8 +122,8 @@ describe('mapToCalendarEvents', () => {
     expect(event?.start).toBe('2026-12-01T21:00:00.000Z');
   });
 
-  it('drops non-http links and generates an id when missing', () => {
-    const [event] = mapToCalendarEvents([raw({ eventID: undefined, link: 'javascript:alert(1)' })]);
+  it('generates an id when missing, and leaves out the url (clicks open the details)', () => {
+    const [event] = mapToCalendarEvents([raw({ eventID: undefined })]);
     expect(event?.url).toBeUndefined();
     expect(event?.id).toBe('event-0');
   });

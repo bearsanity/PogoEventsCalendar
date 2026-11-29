@@ -8,10 +8,14 @@ It's a remake of my earlier [PoGo Event Calendar](https://github.com/bearsanity/
 
 ## Features
 
+- **Happening now** and **Coming up this week** lists at the top, with "ends in" and "starts in" times that update every minute.
 - Month grid on desktop, with a one-week list view (the default on phones).
-- Event-type filters in a sidebar, or a slide-in drawer on small screens. Research, GO Pass, GO Battle League, Season, Pokémon GO Tour and City Safari are hidden by default. **Toggle All** turns everything on, or off if everything is already on.
-- Each event type has its own colour.
-- Dark mode by default, with a light-mode toggle.
+- Click or tap any event for its details: type, dates, how long it lasts, whether it's live, and a link to its Leek Duck page.
+- Event-type filters as grouped chips (Raids & battles, Community & events, Research, Seasons & passes), each with its event count. **Show all**, **Hide all** and **Reset** buttons. Research, GO Pass, GO Battle League, Season, Pokémon GO Tour and City Safari are hidden by default. Your choices are remembered on your device.
+- Search events by name.
+- Each event type has its own colour, and its name is always shown too, so colour isn't the only cue.
+- Pokémon GO-inspired teal, red and yellow theme. Dark mode by default, with a light-mode toggle.
+- Built to WCAG 2.2 AA: keyboard operable, screen-reader labelled, sufficient contrast in both modes, and no animation when reduced motion is on.
 - Fully static: no backend, no API keys. Event data is fetched in the browser from [ScrapedDuck](https://github.com/bigfoott/ScrapedDuck).
 
 Event times come from Leek Duck. Most Pokémon GO events run at the same local time everywhere, so they're shown in your own time zone.
@@ -60,10 +64,12 @@ The site is served from `/PogoEventsCalendar/`. If you rename the repository, up
 ```
 src/
   App.tsx                 page layout, filter state
-  components/             Header, Footer, FilterPanel, FilterDrawer, EventCalendar, …
+  components/             Header, AtAGlance, FilterPanel, EventCalendar, EventDetailsDialog, …
   hooks/useEvents.ts      fetches the ScrapedDuck feed (loading / error / retry)
   lib/events.ts           feed validation, colours, mapping to FullCalendar events
-  lib/filters.ts          filter logic (defaults, Toggle All)
+  lib/eventTypes.ts       type names and filter groups
+  lib/filters.ts          filter logic (defaults, show/hide all, search, saved choices)
+  lib/time.ts             live/upcoming status and date formatting
   theme/                  Chakra system (colours, global styles) and colour mode
   test/                   test setup, helpers and a sample of the real feed
 ```

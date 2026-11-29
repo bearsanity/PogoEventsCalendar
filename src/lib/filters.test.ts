@@ -4,12 +4,15 @@ import { parseRawEvents } from './events';
 import {
   areAllEnabled,
   DEFAULT_OFF_TYPES,
+  countByType,
+  filterEventsByName,
   filterEventsByType,
-  formatTypeLabel,
   getUniqueEventTypes,
   isTypeEnabled,
+  loadFilters,
+  saveFilters,
+  setAllEnabled,
   setTypeEnabled,
-  toggleAll,
 } from './filters';
 
 const events = parseRawEvents(sampleFeed);
@@ -80,28 +83,20 @@ describe('setTypeEnabled', () => {
   });
 });
 
-describe('toggleAll', () => {
-  it('turns everything on when some are off (the default state)', () => {
+describe('setAllEnabled', () => {
+  it('turns every type on', () => {
     expect(areAllEnabled({}, types)).toBe(false);
-    const next = toggleAll({}, types);
-    expect(types.every((t) => next[t] === true)).toBe(true);
-    expect(areAllEnabled(next, types)).toBe(true);
+    expect(areAllEnabled(setAllEnabled({}, types, true), types)).toBe(true);
   });
 
-  it('turns everything off when all are on', () => {
-    const allOn = toggleAll({}, types);
-    const next = toggleAll(allOn, types);
+  it('turns every type off', () => {
+    const next = setAllEnabled({ event: true }, types, false);
     expect(types.every((t) => next[t] === false)).toBe(true);
-  });
-
-  it('turns everything on when all are off', () => {
-    const allOff = toggleAll(toggleAll({}, types), types);
-    expect(areAllEnabled(toggleAll(allOff, types), types)).toBe(true);
   });
 
   it('does not mutate the input state', () => {
     const state = { event: false };
-    toggleAll(state, types);
+    setAllEnabled(state, types, true);
     expect(state).toEqual({ event: false });
   });
 });
@@ -123,9 +118,39 @@ describe('filterEventsByType', () => {
   });
 });
 
-describe('formatTypeLabel', () => {
-  it('replaces hyphens with spaces', () => {
-    expect(formatTypeLabel('pokemon-spotlight-hour')).toBe('pokemon spotlight hour');
-    expect(formatTypeLabel('event')).toBe('event');
+describe('countByType', () => {
+  it('counts events per type', () => {
+    const counts = countByType(events);
+    expect(counts['community-day']).toBe(1);
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(events.length);
+  });
+});
+
+describe('filterEventsByName', () => {
+  const named = (name: string) => ({ name, eventType: 'event', start: null, end: null });
+  const list = [named('Pokémon GO Tour'), named('Raid Hour'), named('Community Day')];
+
+  it('matches part of the name, ignoring case and accents', () => {
+    expect(filterEventsByName(list, 'pokemon').map((e) => e.name)).toEqual(['Pokémon GO Tour']);
+    expect(filterEventsByName(list, '  RAID ').map((e) => e.name)).toEqual(['Raid Hour']);
+  });
+
+  it('returns everything for an empty query', () => {
+    expect(filterEventsByName(list, '   ')).toHaveLength(3);
+  });
+});
+
+describe('saved filters', () => {
+  it('round-trips through localStorage', () => {
+    saveFilters({ research: true, event: false });
+    expect(loadFilters()).toEqual({ research: true, event: false });
+  });
+
+  it('ignores missing or malformed data', () => {
+    expect(loadFilters()).toEqual({});
+    localStorage.setItem('pogo-calendar:filters', 'not json');
+    expect(loadFilters()).toEqual({});
+    localStorage.setItem('pogo-calendar:filters', '{"event": "yes", "research": true}');
+    expect(loadFilters()).toEqual({ research: true });
   });
 });

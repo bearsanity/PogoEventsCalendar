@@ -12,7 +12,7 @@ export function ColorModeButton() {
       title={`Switch to ${next} mode`}
       variant="ghost"
       color="white"
-      _hover={{ bg: 'whiteAlpha.200', color: 'brand.accent' }}
+      _hover={{ bg: 'whiteAlpha.200', color: 'go.yellow' }}
       size="sm"
     >
       {colorMode === 'dark' ? <LuSun /> : <LuMoon />}
