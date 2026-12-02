@@ -189,16 +189,24 @@ const calendarStyles = {
   // FullCalendar fades other months' days with opacity 0.3, which fails contrast.
   '& .fc .fc-daygrid-day.fc-day-other .fc-daygrid-day-top': { opacity: 1 },
   '& .fc .fc-day-other .fc-daygrid-day-number': { color: 'app.dimText' },
+  // Every date number gets the same box, so all date headers in a week are the same
+  // height. FullCalendar lines up multi-day bars assuming they are; a taller header in
+  // one cell (e.g. today's circle) shifts that cell's events down into its neighbours'.
+  '& .fc .fc-daygrid-day-number': {
+    boxSizing: 'border-box',
+    minW: '1.9em',
+    height: '1.9em',
+    lineHeight: '1.9em',
+    textAlign: 'center',
+    m: 1,
+    p: '0 0.45em',
+    borderRadius: 'full',
+  },
   // Today's date number sits in a filled circle, so "today" isn't shown by colour alone.
   '& .fc .fc-day-today .fc-daygrid-day-number': {
     bg: 'app.primary',
     color: 'app.onPrimary',
     fontWeight: 'bold',
-    borderRadius: 'full',
-    minW: '1.9em',
-    textAlign: 'center',
-    m: 1,
-    p: '0.2em 0.45em',
   },
   '& .fc .fc-daygrid-event .fc-event-title': { fontWeight: 600 },
   '& .fc .fc-daygrid-dot-event': { color: 'app.fg' },
